@@ -55,3 +55,7 @@ compistion本质上是线性变化，layout中根据index计算结果本质也�
 compostion有一个特点，就是tile多大，结果就是多大。因为本质上就是获取通过tile映射的点
 所以最后的结果是4，2，3的结构，前面的4是最开始的tile
 后面的2，3是这个tile重复的过程。 
+
+
+多维度layout（m,n)->idx
+默认列优先

@@ -1,0 +1,2 @@
+[2. Profiling Guide — NsightCompute 13.3 documentation](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)
+[docs.nvidia.com](https://docs.nvidia.com/nsight-compute/pdf/ProfilingGuide.pdf)

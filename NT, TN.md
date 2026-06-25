@@ -1,4 +1,6 @@
 ![[Pasted image 20260618110758.png]]
+
+[(99+ 封私信 / 80 条消息) cute 之 简单GEMM实现 - 知乎](https://zhuanlan.zhihu.com/p/667521327)
 BLAS的读取习惯(column major)和深度学习的读取习惯(row major)不一致
 所以深度学习在尝试调用BLAS类时需要做一定的转置处理，如上所示，对结果进行转置即trans(D) = trans(B) trans(A)
 
@@ -17,3 +19,6 @@ BLAS: A(m,k) col Maj
 maj: 优先读取行/列
 
 所以依次转置，可以等价为maj的切换
+
+
+这只是blas的要求，**在cutlass或者说mma中并没有这个要求**
