@@ -9,4 +9,5 @@ tiled_product就是zipped_product然后将第二维度展开
 
 
 ![[Pasted image 20260617103037.png]]
-根据映射，按照线程，数据排布重新组织数据
+根据映射，按照线程，数据排布重新组织数据[[thrfrg_C]]
+

@@ -19,6 +19,7 @@ TiledCopy进一步基于Copy_Atom提供更复杂的数据拷贝能力
 ![[Pasted image 20260623093709.png]]
 right_inverse(AtomLayoutRef{}).compose(AtomLayoutSrc{}
 **这一段其实就是将Src layout同步到Ref空间**
+[[tidfrg_D]]
 
 #### tidfrg_D
 **将Dst layout同步到Ref空间**
