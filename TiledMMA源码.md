@@ -24,3 +24,12 @@ mode0->thr_vmn
 mode1内部的mode0 -> _
 mode1内部的mode1 -> _ repeat<rank<1,1>(_ ) 其实就是保留所有
 **最后返回的当前线程对应的所有内容**
+
+
+## get_layoutA_TV
+![[Pasted image 20260627105232.png]]
+
+complement(layout)![[Pasted image 20260627105330.png]]
+
+**为什么要把 thr_layout_vmnk_ 和 complement 拼起来？ 因为 right_inverse 需要一个"完整覆盖 [0, cosize) 的 layout"才能求逆。单独的 thr_layout_vmnk_ 可能不是满射的（如果 cosize < size·max_stride）**
+

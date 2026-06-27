@@ -69,8 +69,8 @@
   └─ Result: TiledCopy<Copy_Atom<SM75_U32x4_LDSM_N, half_t>, layoutA_TV, (_32,_16)>
       TiledNumThr = 128, TiledNumVal = 8
 
-  关键结论: make_tiled_copy_A 构建的 TiledCopy，其 TiledLayout_TV 就是 mma.get_layoutA_TV() 的返回值——和 MMA 内部使用的线程→数据映射完全相同。Tiler (_32, _16) 是 MMA 在 M、K 方向上的 tile
-  大小。这确保了 S2R copy 看到的数据分布和 MMA 看到的一致。
+  **关键结论: make_tiled_copy_A 构建的 TiledCopy，其 TiledLayout_TV 就是 mma.get_layoutA_TV() 的返回值——和 MMA 内部使用的线程→数据映射完全相同。Tiler (_32, _16) 是 MMA 在 M、K 方向上的 tile**
+  **大小。这确保了 S2R copy 看到的数据分布和 MMA 看到的一致。**
 
   ---
   ② get_slice(threadIdx.x) — 获取当前线程的切片器
@@ -229,5 +229,5 @@
 
   一句话总结：
 
-  ▎ make_tiled_copy_A 复用 MMA 的线程→数据映射，partition_S 用这个映射告诉 copy 从 smem 哪里读，retile_D 用同一个映射把 MMA 寄存器片段重排成 copy 能写的顺序。三者配合，实现"从 smem
-  ▎ 拷到寄存器后，数据恰好就是 MMA 期望的布局"。
+  **▎ make_tiled_copy_A 复用 MMA 的线程→数据映射，partition_S 用这个映射告诉 copy 从 smem 哪里读，retile_D 用同一个映射把 MMA 寄存器片段重排成 copy 能写的顺序。三者配合，实现"从 smem**
+  **▎ 拷到寄存器后，数据恰好就是 MMA 期望的布局"。**

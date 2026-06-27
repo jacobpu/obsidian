@@ -50,3 +50,6 @@ right_inverse(AtomLayoutRef{}).compose(AtomLayoutSrc{}
 ![[Pasted image 20260623094509.png]]
 partition_S:
 本质上就是调用TileCopy的tidfrg_S然后获取其中thr_idx_的内容返回
+
+
+**atom的拷贝是如何引入的，上述接口只是在对数据进行拆分，没有实际考虑atom中的映射等，需要继续深入研究**
