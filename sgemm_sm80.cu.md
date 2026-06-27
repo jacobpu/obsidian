@@ -8,9 +8,17 @@ ai回答： [[swizzle案例]]
 
 
 
+
+
+
 ![[Pasted image 20260625110833.png]]
 ![[Pasted image 20260625110808.png]]
 **retile 是一个 纯 layout 变换** ：
 它把 MMA 已经分区好的寄存器 tensor (V, M, K) ，通过 right_inverse + upcast + zipped_divide + compose 一系列 layout 代数运算，重新解释成 Copy atom 需要的 (atom_vals, rest_vals, M, K) 视图。数据指针不变，只是同一块寄存器内存的两种"读法"被统一了，使得 copy(smem→register) 和 gemm(register→MMA) 能无缝衔接。
 
 
+
+ai解释：
+![[Pasted image 20260626173723.png]]
+
+![[Pasted image 20260626173733.png]]

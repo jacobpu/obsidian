@@ -41,6 +41,7 @@ Copy_Atom
   [STEP 1] zipped_divide(dtensor, Tiler_MN{})
     shape: ((_16,_64),(_8,_1,_3))
     full:  ((_16,_64),(_8,_1,_3)):((_1,_128),(_16,_0,_8192))
+	**总结：数据按照Tiler_MN格式重新排布**
 
   [ref2dst = right_inverse(AtomLayoutRef).compose(AtomLayoutDst)]
     ref2dst: (_1,_8):(_0,_1)
@@ -67,10 +68,13 @@ Copy_Atom
       -> atom_layout_TV full:  ((_1,_8),((_8,_16),_1)):((_0,_16),((_128,_1),_0))
       [ ((atom_tid,atom_val),(rest_tid,rest_val)) -> (M,N) coord ]
 
+**STEP A总结：将TiledLayout_TV按照Atom排布, mode0为Atom的(tid, val)
+
     [STEP B] trg_layout_TV = atom_layout_TV.compose(ref2trg, _)
       -> trg_layout_TV shape: ((_1,_8),((_8,_16),_1))
       -> trg_layout_TV full:  ((_1,_8),((_8,_16),_1)):((_0,_16),((_128,_1),_0))
       [ ((trg_tid,trg_val),(rest_tid,rest_val)) -> (M,N) coord ]
+**STEP B总结：映射到目标ref的tid, val维度空间。 统一DST， SRC空间
 
     [STEP C] thrval2mn = coalesce(zip(trg_layout_TV), Shape<_1,Shape<_1,_1>>{})
       zip flattens: ((trg_tid,rest_tid),(trg_val,rest_val)) -> (M,N)
@@ -78,11 +82,13 @@ Copy_Atom
       -> thrval2mn shape: ((_8,_16),(_8,_1))
       -> thrval2mn full:  ((_8,_16),(_8,_1)):((_128,_1),(_16,_0))
       [ ((trg_tid,rest_tid),(trg_val,rest_val)) -> (M,N) coord ]
+**STEP C总结：zip一下，将线程id放到mode0，val放到mode1
 
     [STEP D] tv_tensor = tensor.compose(thrval2mn, _)
       -> tv_tensor shape: (((_8,_16),(_8,_1)),(_8,_1,_3))
       -> tv_tensor full:  (((_8,_16),(_8,_1)),(_8,_1,_3)):(((_1024,_1),(_128,_0)),(_16,_0,_8192))
       [ ((thrid,val),(RestM,RestN,...)) ]
+**STEP D总结：将tensor第一维度tiled_mn用tid，val表示，第二维度不做处理
 
     [STEP E] tv_tensor(make_coord(_,_), _)  [UNFURL]
       -> result shape: ((_8,_16),(_8,_1),(_8,_1,_3))

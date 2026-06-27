@@ -57,6 +57,7 @@ MMA_Atom
 [STEP 2] t_tensor = logical_divide(input, t_tile)
   shape: ((_32,_4),(_32,_4))
   full:  ((_32,_4),(_32,_4)):((_1,_32),(_128,_4096))
+**目的：按照tile_size拆分原始排布**
 
 [STEP 3] c_tile = make_tile(make_layout(atom_M), make_layout(atom_N))
   AtomShape_MNK = (_16,_8,_16)
@@ -67,11 +68,13 @@ MMA_Atom
 [STEP 4] c_tensor = zipped_divide(t_tensor, c_tile)
   shape: ((_16,_8),(_8,_16))
   full:  ((_16,_8),(_8,_16)):((_1,_128),(_16,_1024))
+**目的：进一步按照atom size排布，并且zip一下，将atom layout放到第一个mode**
 
 [STEP 5] tv_tensor = c_tensor.compose(AtomLayoutC_TV{}, _)
   AtomLayoutC_TV: ((_4,_8),(_2,_2)):((_32,_1),(_16,_8))
   shape: (((_4,_8),(_2,_2)),(_8,_16))
   full:  (((_4,_8),(_2,_2)),(_8,_16)):(((_256,_1),(_128,_8)),(_16,_1024))
+**目的：针对第一维度也就是atom layout，进行compose，从mn转化为（tid， val）**
 
 [STEP 6] thr_tile = make_tile(_, make_tile(layout(thrM), layout(thrN)))
   thr_layout_vmnk_: (_32,_2,_2,_1):(_1,_32,_64,_0)
@@ -80,7 +83,26 @@ MMA_Atom
 [STEP 7] thr_tensor = zipped_divide(tv_tensor, thr_tile)
   shape: (((_4,_8),(_2,_2)),((_2,_2),(_4,_8)))
   full:  (((_4,_8),(_2,_2)),((_2,_2),(_4,_8))):(((_256,_1),(_16,_1024)),((_128,_8),(_32,_2048)))
+**目的：对第二维度根据tile中的atom在m,n方向的重复排布进行拆分，并且zip**
+mode0上现在是整个tile的tid （4,8) atom tid,  (2,2) M, N方向重复的atom排布
+mode1内部的mode0是每个tid的取值 (2, 2) 
+mode1内部的mode1是tile的排布(4, 8)
+首先每个tile会在N方向计算2 轮
+其实这个block会拆分为（4， 4）个tile
 
+
+
+**整体的布局变化：**
+1. 先按照tile_size **32x32**拆分
+	注意tile_size是atom size * atom layout * 重复计算
+	 atom size是**16 x 8**
+	atom layout就是说一共有4个atom， M方向2个， N方向2个=》 **32 x 16**
+	重复计算就是每个atom都会在N方向计算两次， 即MK x KN1, MK x KN2  => **32 x 32**
+2. 然后进一步按照atom size拆分，随后进行layout_tv compose，得到atom的tid, val逻辑坐标映射
+3. **step7** 按照tile中的线程排布重排,将tile中N方向重复计算的内容挪到后面
+	1. 此时mode0才是所有block中，所有的线程 (4,8), (2,2)
+**整体逻辑：**
+**将block对应的tensor， 拆分为atom原子，进行compose，得到atom内部tid，val的逻辑映射，重排组合，将mode0设置为tile中的所有线程，方便后续处理**
 ══════════════════════════════════════════════════════════════
   thrfrg_C TRACE COMPLETE  (returning to caller)
 ══════════════════════════════════════════════════════════════

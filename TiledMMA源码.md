@@ -11,3 +11,16 @@ tiled_product就是zipped_product然后将第二维度展开
 ![[Pasted image 20260617103037.png]]
 根据映射，按照线程，数据排布重新组织数据[[thrfrg_C]]
 
+tiledMMA通过get_slice构造一个ThrMMA
+![[Pasted image 20260626112731.png]]
+传入threadIdx.x， 转化为coord
+![[Pasted image 20260626112629.png]]
+
+
+## ThrMMA
+![[Pasted image 20260626111416.png]]
+rank<1,1>表示嵌套，即mode1内部的mode1的rank
+mode0->thr_vmn
+mode1内部的mode0 -> _
+mode1内部的mode1 -> _ repeat<rank<1,1>(_ ) 其实就是保留所有
+**最后返回的当前线程对应的所有内容**
